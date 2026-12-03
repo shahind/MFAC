@@ -20,6 +20,8 @@ du(k) and ``others`` all remaining blocks::
 
     du(k) = Phi_lead^T (rho_lead (y*(k+1) - y(k)) - sum_others rho_i Phi_i dH_i)
             / (lambda + ||Phi_lead||^2)
+
+where the norm of a matrix is its spectral (induced 2-) norm.
 """
 import numpy as np
 
@@ -75,6 +77,8 @@ class DynamicLinearizationController(MFACInterface):
                                             np.repeat(rho[self._ny:], m)))
 
         self._f_initial = self._initial_estimate(self.f0)
+        self._f_reset = (self._f_initial if self.f_reset is None
+                         else self._initial_estimate(self.f_reset))
         self._configure_reset()
 
         if self.u0 is None:
@@ -119,11 +123,10 @@ class DynamicLinearizationController(MFACInterface):
         return f
 
     def _configure_reset(self):
-        lead = self._f_initial[:, self._lead]
-        self._lead_initial = lead.copy()
-        self._sign_initial = np.sign(lead)
+        self._sign_initial = np.sign(self._f_initial[:, self._lead])
+        self._lead_reset = self._f_reset[:, self._lead].copy()
         if self._p == 1:
-            self._dominant = np.ones(lead.shape, dtype=bool)
+            self._dominant = np.ones(self._sign_initial.shape, dtype=bool)
         else:
             self._dominant = np.eye(self._p, self._m, dtype=bool)
         self._lower = self.epsilon if self.b2 is None else self.b2
@@ -175,8 +178,12 @@ class DynamicLinearizationController(MFACInterface):
         if self._columns > self._m:
             # h[self._lead] is still zero here, so only the "other" blocks contribute
             error -= self._f @ (self._rho_columns * h)
-        flat = lead.ravel()
-        du = (error @ lead) / (self.labda + flat @ flat)
+        if self._p > 1 and self._m > 1:
+            size = np.linalg.norm(lead, 2) ** 2
+        else:
+            flat = lead.ravel()
+            size = flat @ flat
+        du = (error @ lead) / (self.labda + size)
         self._apply(self._u + du, h)
 
     def calculate_zero_control(self):
@@ -207,8 +214,9 @@ class DynamicLinearizationController(MFACInterface):
             size += a * a
         threshold = self.epsilon * self.epsilon
         sign = self._sign_initial[0, 0]
-        if size <= threshold or norm <= threshold or not f[lead] * sign > 0:
-            f = self._f_initial[0].tolist()
+        if (size <= threshold or not f[lead] * sign > 0
+                or (self.reset_on_small_input and norm <= threshold)):
+            f = self._f_reset[0].tolist()
         self._f = f
 
         h = self._shift_siso(dy)
@@ -256,9 +264,10 @@ class DynamicLinearizationController(MFACInterface):
         if self._siso:
             # reset mechanism (4.8), (4.27), (4.66)
             index = self._lead.start
-            if (f[0] @ f[0] <= self.epsilon ** 2 or norm <= self.epsilon ** 2
+            if (f[0] @ f[0] <= self.epsilon ** 2
+                    or (self.reset_on_small_input and norm <= self.epsilon ** 2)
                     or np.sign(f[0, index]) != self._sign_initial[0, 0]):
-                f[:] = self._f_initial
+                f[:] = self._f_reset
         else:
             # reset mechanism (5.10), (5.11), (5.15) on the leading block
             lead = f[:, self._lead]
@@ -267,10 +276,10 @@ class DynamicLinearizationController(MFACInterface):
             dominant = flipped | (magnitude < self._lower)
             if self._upper is not None:
                 dominant |= magnitude > self._upper
-            coupling = flipped & (self._sign_initial != 0)
+            coupling = flipped & bool(self.coupling_reset)
             if self.b1 is not None:
                 coupling |= magnitude > self.b1
-            np.copyto(lead, self._lead_initial,
+            np.copyto(lead, self._lead_reset,
                       where=np.where(self._dominant, dominant, coupling))
 
     def _shift(self, dy):

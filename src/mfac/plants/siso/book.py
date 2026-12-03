@@ -2,9 +2,11 @@
 SISO plants of the simulation examples in chapter 4 of Z. Hou and S. Jin,
 "Model Free Adaptive Control: Theory and Applications", CRC Press, 2014.
 
-Every class provides ``reference(steps)``, whose element ``k`` is the desired
-output y*(k+1) of the book. Where a printed equation disagrees with the
-corresponding figure of the book, the figure is followed and noted.
+Every class provides ``reference(steps)``; element ``k`` is the target of
+simulation step ``k - 1``. Where a printed equation disagrees with the curves of
+the corresponding figure (read from the PDF of the book), the figure is followed
+and the difference is noted. In the figures of the CFDL and PFDL examples
+element ``k`` equals the printed formula y*(k+1) evaluated at ``k + 1``.
 """
 import numpy as np
 
@@ -21,26 +23,26 @@ def _square(k, period):
     return np.where(_round(k / period) % 2 == 0, 1.0, -1.0)
 
 
-def _time(steps):
-    return np.arange(steps + 1, dtype=float)
+def _time(steps, offset=0):
+    return np.arange(steps + 1, dtype=float) + offset
 
 
 class Example41(DifferenceEquationPlant):
     """Nonlinear system with time-varying structure, parameter and order."""
 
-    INITIAL_OUTPUTS = (-1.0, 1.0)
+    INITIAL_OUTPUTS = (-1.0, 1.0, 0.5)
     INITIAL_INPUTS = (0.0, 0.0)
 
     def equation(self, k, y, u):
         if k <= 500:
             return y(0) / (1 + y(0) ** 2) + u(0) ** 3
-        a = float(_round(k / 500))
+        a = 1 + float(_round(k / 500))  # printed without the 1
         return ((y(0) * y(1) * y(2) * u(1) * (y(2) - 1) + a * u(0))
                 / (1 + y(1) ** 2 + y(2) ** 2))
 
     @staticmethod
     def reference(steps=1000):
-        k = _time(steps)
+        k = _time(steps, 1)
         # the book prints round(k/500); Figure 4.1 shows round(k/100)
         square = 0.5 * _square(k, 100)
         smooth = 0.5 * np.sin(k * np.pi / 100) + 0.3 * np.cos(k * np.pi / 50)
@@ -50,20 +52,20 @@ class Example41(DifferenceEquationPlant):
 class Example42(DifferenceEquationPlant):
     """Nonlinear non-minimum-phase system with time-varying structure and order."""
 
-    INITIAL_OUTPUTS = (-1.0, 1.0)
+    INITIAL_OUTPUTS = (-1.0, 1.0, 0.5)
     INITIAL_INPUTS = (0.0, 0.0)
 
     def equation(self, k, y, u):
         if k <= 500:
             return (5 * y(0) * y(1) / (1 + y(0) ** 2 + y(1) ** 2 + y(2) ** 2)
-                    + u(0) + 1.1 * u(1))
+                    + u(0) + 1.2 * u(1))  # printed 1.1
         return (2.5 * y(0) * y(1) / (1 + y(0) ** 2 + y(1) ** 2)
                 + 1.2 * u(0) + 1.4 * u(1)
                 + 0.7 * np.sin(0.5 * (y(0) + y(1))) * np.cos(0.5 * (y(0) + y(1))))
 
     @staticmethod
     def reference(steps=1000):
-        k = _time(steps)
+        k = _time(steps, 1)
         smooth = 5 * np.sin(k * np.pi / 50) + 2 * np.cos(k * np.pi / 100)
         return np.where((k > 300) & (k <= 700), 5 * _square(k, 100), smooth)
 
@@ -71,7 +73,7 @@ class Example42(DifferenceEquationPlant):
 class Example43(DifferenceEquationPlant):
     """Linear system with time-varying structure and large time-varying delays."""
 
-    INITIAL_OUTPUTS = (-1.0, 1.0)
+    INITIAL_OUTPUTS = (-1.0, 1.0, 0.5)
     INITIAL_INPUTS = (0.0, 0.0)
 
     def equation(self, k, y, u):
@@ -82,7 +84,7 @@ class Example43(DifferenceEquationPlant):
     @staticmethod
     def reference(steps=1000):
         # printed as 0.5 + 0.5*0.1^round(k/200); Figure 4.3 shows (-1)^round(k/200)
-        return 0.5 + 0.5 * _square(_time(steps), 200)
+        return 0.5 + 0.5 * _square(_time(steps, 1), 200)
 
 
 class _PFDLExample(DifferenceEquationPlant):
@@ -97,14 +99,16 @@ class Example44(_PFDLExample):
 
     def equation(self, k, y, u):
         if k <= 200:
+            half = 0.5 * (y(0) + y(1))
             return (2.5 * y(0) * y(1) / (1 + y(0) ** 2 + y(1) ** 2)
-                    + 0.7 * np.sin(0.5 * (y(0) + y(1))) + 1.4 * u(1) + 1.2 * u(0))
+                    + 0.7 * np.sin(half) * np.cos(half)  # printed without the cosine
+                    + 1.4 * u(1) + 1.2 * u(0))
         return (-0.1 * y(0) - 0.2 * y(1) - 0.3 * y(2)
                 + 0.1 * u(0) + 0.02 * u(1) + 0.03 * u(2))
 
     @staticmethod
     def reference(steps=400):
-        return 5 * _square(_time(steps), 80)
+        return 5 * _square(_time(steps, 1), 80)
 
 
 def example45_parameter(k):
@@ -132,7 +136,7 @@ class Example45(_PFDLExample):
 
     @staticmethod
     def reference(steps=800):
-        return 0.5 * _square(_time(steps), 50)
+        return 0.5 * _square(_time(steps, 1), 50)
 
 
 class Example46(_PFDLExample):
@@ -148,7 +152,7 @@ class Example46(_PFDLExample):
 
     @staticmethod
     def reference(steps=800):
-        k = _time(steps)
+        k = _time(steps, 1)
         return 5 * np.sin(k / 50) + 2 * np.cos(k / 20)
 
 

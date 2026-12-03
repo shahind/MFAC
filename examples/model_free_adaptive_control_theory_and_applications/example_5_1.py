@@ -1,5 +1,5 @@
 """
-Example 5.1: CFDL-MFAC of a two-input single-output system (Figure 5.1).
+Example 5.1 (book Figure 5.1): CFDL-MFAC of a two-input single-output system.
 
 Z. Hou and S. Jin, "Model Free Adaptive Control: Theory and Applications",
 CRC Press, 2014.
@@ -9,7 +9,7 @@ from mfac.plants.mimo import Example51
 
 from _common import main, simulate
 
-TITLE = 'Example 5.1'
+TITLE = 'Example 5.1 (book Figure 5.1)'
 
 
 def run():

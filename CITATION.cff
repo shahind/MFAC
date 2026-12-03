@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Darvishpoor
     given-names: Shahin
-version: 1.0.0
+version: 1.0.1
 license: GPL-3.0
 repository-code: "https://github.com/shahind/MFAC"
 url: "https://pypi.org/project/MFAC/"

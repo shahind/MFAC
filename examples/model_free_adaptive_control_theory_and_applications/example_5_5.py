@@ -1,5 +1,5 @@
 """
-Example 5.5: FFDL-MFAC of the system of example 5.3 (Figure 5.5).
+Example 5.5 (book Figure 5.5): FFDL-MFAC of the system of example 5.3.
 
 Z. Hou and S. Jin, "Model Free Adaptive Control: Theory and Applications",
 CRC Press, 2014.
@@ -9,7 +9,7 @@ from mfac.plants.mimo import Example53
 
 from _common import main, simulate
 
-TITLE = 'Example 5.5'
+TITLE = 'Example 5.5 (book Figure 5.5)'
 
 
 def run():

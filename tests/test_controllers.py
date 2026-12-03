@@ -54,13 +54,13 @@ def transcription(plant, steps, ny, nu, eta, mu, rho, labda, f0, u0):
                         if p == 1 or i == j:
                             reset = changed or abs(value) < EPSILON
                         else:
-                            reset = changed and start != 0
+                            reset = changed
                         if reset:
                             f[i, lead.start + j] = start
             z = regressor(k, current=np.zeros(m))
             block = f[:, lead]
             error = rho * (reference[k + 1] - y[k]) - f @ (rho * z)
-            u.append((u[k - 1] if k > 0 else 0) + block.T @ error / (labda + np.sum(block ** 2)))
+            u.append((u[k - 1] if k > 0 else 0) + block.T @ error / (labda + np.linalg.norm(block, 2) ** 2))
         plant.step(u[k])
         y.append(np.ravel(plant.observe(1, full_state=False)[-1]).astype(float))
     return np.array(y), np.array(u)
@@ -167,3 +167,23 @@ def test_initializer_assigns_arguments():
 
     example = Example(1, c=4)
     assert (example.a, example.b, example.c) == (1, 2, 4)
+
+
+def test_reset_options():
+    plant, printed = simulate(CFDL)
+    held = simulate(CFDL, reset_on_small_input=False)[1]
+    # at steady state the printed rule restores f(1); without it the estimate is kept
+    assert printed.F[-1] == pytest.approx(0.5)
+    assert held.F[-1] != pytest.approx(0.5)
+    other = simulate(CFDL, f_reset=0.8)[1]
+    assert other.F[-1] == pytest.approx(0.8)
+
+
+def test_zero_couplings_are_only_estimated_on_request():
+    def run(**settings):
+        plant = Example52()
+        return CFDL(model=plant, iteration_function=lambda c: None, eta=1, mu=1, rho=1, labda=0.5,
+                    reference_output=plant.reference(100), max_steps=100, **settings).run().F[-1]
+
+    assert run()[0, 1] == 0 and run()[1, 0] == 0
+    assert run(coupling_reset=False)[1, 0] != 0

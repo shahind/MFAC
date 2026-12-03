@@ -84,6 +84,11 @@ All three share the following arguments.
 | `epsilon` | reset threshold (default 1e-5) |
 | `u0` | inputs applied before control starts (default zeros) |
 | `b1`, `b2`, `alpha` | optional MIMO reset bounds: off-diagonal elements below `b1`, diagonal elements between `b2` and `alpha * b2` |
+| `f_reset` | value restored by the reset mechanism (default `f0`) |
+| `reset_on_small_input` | single loops: also reset when the input changes are below `epsilon` (default `True`, as printed) |
+| `coupling_reset` | MIMO: reset off-diagonal estimates whose sign differs from `f0` (default `True`, as printed). Off-diagonals that start at zero then stay zero; give them non-zero values in `f0`, or pass `False`, to estimate couplings |
+
+For multivariable plants the norm of the leading block in the control law is the spectral (induced 2-) norm.
 
 A MIMO example:
 
@@ -127,26 +132,26 @@ A controller has the following structure:
 
 # Examples
 
-These are the simulation examples of Z. Hou and S. Jin, *Model Free Adaptive Control: Theory and Applications* (CRC Press, 2014), chapters 4 and 5, implemented with this library. In the plots, `y*` is the desired output.
+These are the simulation examples of Z. Hou and S. Jin, *Model Free Adaptive Control: Theory and Applications* (CRC Press, 2014), chapters 4 and 5, implemented with this library. Example and figure numbers differ in the book from example 4.6 on, so both are given. In the plots, `y*` is the desired output. The equations below are the ones that reproduce the book's curves; where the printed text differs, the examples README says how.
 
 Settings, usage and the places where the scripts differ from the printed text are described in the [examples README](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/README.md).
 
-### Example 4.1: CFDL, time-varying structure
+### Example 4.1 (book Figure 4.1): CFDL, time-varying structure
 
 ```math
 y(k+1)=\begin{cases}\dfrac{y(k)}{1+y^2(k)}+u^3(k), & k\le 500\\[2ex]
 \dfrac{y(k)y(k-1)y(k-2)u(k-1)\,(y(k-2)-1)+a(k)u(k)}{1+y^2(k-1)+y^2(k-2)}, & k>500\end{cases}
-\qquad a(k)=\mathrm{round}(k/500)
+\qquad a(k)=1+\mathrm{round}(k/500)
 ```
 
 ![Output of example 4.1](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_1.png)
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_1.py)
 
-### Example 4.2: CFDL, non-minimum-phase system
+### Example 4.2 (book Figure 4.2): CFDL, non-minimum-phase system
 
 ```math
-y(k+1)=\begin{cases}\dfrac{5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)+y^2(k-2)}+u(k)+1.1u(k-1), & k\le 500\\[2ex]
+y(k+1)=\begin{cases}\dfrac{5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)+y^2(k-2)}+u(k)+1.2u(k-1), & k\le 500\\[2ex]
 \dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+1.2u(k)+1.4u(k-1)\\
 \quad+\,0.7\sin\big(0.5(y(k)+y(k-1))\big)\cos\big(0.5(y(k)+y(k-1))\big), & k>500\end{cases}
 ```
@@ -155,7 +160,7 @@ y(k+1)=\begin{cases}\dfrac{5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)+y^2(k-2)}+u(k)+1.1u(k-
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_2.py)
 
-### Example 4.3: CFDL, time-varying delays
+### Example 4.3 (book Figure 4.3): CFDL, time-varying delays
 
 ```math
 y(k+1)=1.5y(k)-0.7y(k-1)+0.1\big(u(k-d)+b(k)\,u(k-d-1)\big)
@@ -167,10 +172,10 @@ The delay $d$ is 0, 2, 4, 6 and 8 in successive intervals of 200 steps, and $b(k
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_3.py)
 
-### Example 4.4: PFDL, switching system
+### Example 4.4 (book Figure 4.4): PFDL, switching system
 
 ```math
-y(k+1)=\begin{cases}\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+0.7\sin\big(0.5(y(k)+y(k-1))\big)+1.4u(k-1)+1.2u(k), & k\le 200\\[2ex]
+y(k+1)=\begin{cases}\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+0.7\sin\big(0.5(y(k)+y(k-1))\big)\cos\big(0.5(y(k)+y(k-1))\big)+1.4u(k-1)+1.2u(k), & k\le 200\\[2ex]
 -0.1y(k)-0.2y(k-1)-0.3y(k-2)+0.1u(k)+0.02u(k-1)+0.03u(k-2), & k>200\end{cases}
 ```
 
@@ -178,7 +183,7 @@ y(k+1)=\begin{cases}\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+0.7\sin\big(0.5(y(k
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_4.py)
 
-### Example 4.5: PFDL, time-varying parameter
+### Example 4.5 (book Figures 4.5 and 4.6): PFDL, time-varying parameter
 
 ```math
 y(k+1)=\frac{y(k)y(k-1)y(k-2)u(k-1)\,(y(k)-1)+(1+a(k))\,u(k)}{1+y^2(k)+y^2(k-1)+y^2(k-2)}
@@ -186,11 +191,13 @@ y(k+1)=\frac{y(k)y(k-1)y(k-2)u(k-1)\,(y(k)-1)+(1+a(k))\,u(k)}{1+y^2(k)+y^2(k-1)+
 
 Either $a(k)=1$, or $a(k)=0,1,2,3$ changing after steps 100, 300 and 500.
 
-![Output of example 4.5](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_5.png)
+![Output of example 4.5, a(k) = 1](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_5.png)
+
+![Output of example 4.5, varying a(k)](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_5_varying.png)
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_5.py)
 
-### Example 4.6: CFDL compared with PFDL
+### Example 4.6 (book Figure 4.7): CFDL compared with PFDL
 
 ```math
 y(k+1)=\begin{cases}\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+1.2u(k)+0.09u(k)u(k-1)+1.6u(k-2)\\
@@ -202,7 +209,7 @@ y(k+1)=\begin{cases}\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+1.2u(k)+0.09u(k)u(k
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_6.py)
 
-### Example 4.7: FFDL, fast time-varying parameter
+### Example 4.7 (book Figure 4.8): FFDL, fast time-varying parameter
 
 ```math
 y(k+1)=\frac{-0.9y(k)+(a(k)+1)\,u(k)}{1+y^2(k)},\qquad a(k)=4\,\mathrm{round}(k/100)+\sin(k/100)
@@ -212,7 +219,7 @@ y(k+1)=\frac{-0.9y(k)+(a(k)+1)\,u(k)}{1+y^2(k)},\qquad a(k)=4\,\mathrm{round}(k/
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_7.py)
 
-### Example 4.8: FFDL, input dead zone
+### Example 4.8 (book Figure 4.9): FFDL, input dead zone
 
 ```math
 y(k+1)=1.6y(k)-0.63y(k-1)+u'(k)-0.5u'(k-1),\qquad
@@ -223,7 +230,7 @@ u'(k)=\begin{cases}0, & |u(k)|\le 0.2\\ u(k)-0.2\,\mathrm{sign}(u(k)), & |u(k)|>
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_8.py)
 
-### Example 4.9: FFDL, open-loop unstable system
+### Example 4.9 (book Figure 4.10): FFDL, open-loop unstable system
 
 ```math
 y(k+1)=\begin{cases}0.55y(k)+0.46y(k-1)+0.07y(k-2)+0.1u(k)+0.02u(k-1)+0.03u(k-2), & k\le 400\\
@@ -234,7 +241,7 @@ y(k+1)=\begin{cases}0.55y(k)+0.46y(k-1)+0.07y(k-2)+0.1u(k)+0.02u(k-1)+0.03u(k-2)
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_9.py)
 
-### Example 5.1: CFDL, two inputs and one output
+### Example 5.1 (book Figure 5.1): CFDL, two inputs and one output
 
 ```math
 y(k+1)=\frac{5y(k)+2u_1(k)-3u_2^2(k)+2u_1^2(k)}{5+u_1(k)+5u_2(k)}
@@ -244,7 +251,7 @@ y(k+1)=\frac{5y(k)+2u_1(k)-3u_2^2(k)+2u_1^2(k)}{5+u_1(k)+5u_2(k)}
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_1.py)
 
-### Example 5.2: CFDL, coupled MIMO system
+### Example 5.2 (book Figure 5.2): CFDL, coupled MIMO system
 
 ```math
 \begin{aligned}
@@ -262,7 +269,7 @@ $a(k)=1+0.1\sin(2\pi k/1500)$ and $b(k)=1+0.1\cos(2\pi k/1500)$.
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_2.py)
 
-### Example 5.3: PFDL, two inputs and one output
+### Example 5.3 (book Figure 5.3): PFDL, two inputs and one output
 
 ```math
 y(k+1)=y(k)u_1^2(k)+a(k)u_2(k)-b(k)u_1(k-1)y^2(k-1)+u_2^2(k-1)
@@ -274,23 +281,23 @@ $a(k)=\mathrm{round}(k/50)$ and $b(k)=\sin(k/100)$.
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_3.py)
 
-### Example 5.4: CFDL compared with PFDL, coupled MIMO system
+### Example 5.4 (book Figure 5.4): CFDL compared with PFDL, coupled MIMO system
 
 ```math
 \begin{aligned}
 y_1(k+1)&=\frac{2.5y_1(k)y_1(k-1)+0.09u_1(k)u_1(k-1)}{1+y_1^2(k)+y_1^2(k-1)}+1.2u_1(k)+1.6u_1(k-2)+0.09u_1(k)u_2(k-1)\\
 &\quad+0.5u_2(k)+0.7\sin\big(0.5(y_1(k)+y_1(k-1))\big)\cos\big(0.5(y_1(k)+y_1(k-1))\big)\\
-y_2(k+1)&=\frac{5y_2(k)y_2(k-1)}{1+y_2^2(k)+y_2^2(k-1)+y_2^2(k-2)}+u_2(k)+1.1u_2(k-1)+1.4u_2(k)+0.5u_1(k)
+y_2(k+1)&=\frac{5y_2(k)y_2(k-1)}{1+y_2^2(k)+y_2^2(k-1)+y_2^2(k-2)}+u_2(k)+1.1u_2(k-1)+1.4u_2(k-2)+0.5u_1(k)
 \end{aligned}
 ```
 
-The book prints $y_1$ in the denominator of $y_2$; see the examples README.
+The book prints $y_1$ in the denominator of $y_2$ and $1.4u_2(k)$. The axes are those of the book; the start-up spike of the CFDL run leaves them.
 
 ![Output of example 5.4](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_4.png)
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_4.py)
 
-### Example 5.5: FFDL, the plant of example 5.3
+### Example 5.5 (book Figure 5.5): FFDL, the plant of example 5.3
 
 ```math
 y(k+1)=y(k)u_1^2(k)+a(k)u_2(k)-b(k)u_1(k-1)y^2(k-1)+u_2^2(k-1)
@@ -302,13 +309,13 @@ $a(k)=\mathrm{round}(k/50)$ and $b(k)=\sin(k/100)$.
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_5.py)
 
-### Example 5.6: FFDL, the plant of example 5.4
+### Example 5.6 (book Figure 5.6): FFDL, the plant of example 5.4
 
 ```math
 \begin{aligned}
 y_1(k+1)&=\frac{2.5y_1(k)y_1(k-1)+0.09u_1(k)u_1(k-1)}{1+y_1^2(k)+y_1^2(k-1)}+1.2u_1(k)+1.6u_1(k-2)+0.09u_1(k)u_2(k-1)\\
 &\quad+0.5u_2(k)+0.7\sin\big(0.5(y_1(k)+y_1(k-1))\big)\cos\big(0.5(y_1(k)+y_1(k-1))\big)\\
-y_2(k+1)&=\frac{5y_2(k)y_2(k-1)}{1+y_2^2(k)+y_2^2(k-1)+y_2^2(k-2)}+u_2(k)+1.1u_2(k-1)+1.4u_2(k)+0.5u_1(k)
+y_2(k+1)&=\frac{5y_2(k)y_2(k-1)}{1+y_2^2(k)+y_2^2(k-1)+y_2^2(k-2)}+u_2(k)+1.1u_2(k-1)+1.4u_2(k-2)+0.5u_1(k)
 \end{aligned}
 ```
 
@@ -356,7 +363,7 @@ If you use MFAC in your work, please cite it:
   author  = {Darvishpoor, Shahin},
   title   = {{MFAC}: Model Free Adaptive Control Toolbox for Python},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.0.1},
   url     = {https://github.com/shahind/MFAC}
 }
 ```

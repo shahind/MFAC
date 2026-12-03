@@ -1,5 +1,7 @@
 """
-Example 5.6: FFDL-MFAC of the system of example 5.4 (Figure 5.6).
+Example 5.6 (book Figure 5.6): FFDL-MFAC of the system of example 5.4.
+
+The short burst of the figure near step 500 does not appear.
 
 Z. Hou and S. Jin, "Model Free Adaptive Control: Theory and Applications",
 CRC Press, 2014.
@@ -11,7 +13,7 @@ from mfac.plants.mimo import Example54
 
 from _common import main, simulate
 
-TITLE = 'Example 5.6'
+TITLE = 'Example 5.6 (book Figure 5.6)'
 
 
 def run():

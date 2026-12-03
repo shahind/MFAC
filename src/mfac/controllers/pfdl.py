@@ -23,5 +23,8 @@ class PartialFormDynamicLinearization(DynamicLinearizationController):
                  b1=None,  # MIMO reset bound of the off-diagonal elements
                  b2=None,  # MIMO reset lower bound of the diagonal elements
                  alpha=None,  # MIMO reset upper bound is alpha * b2
+                 f_reset=None,  # value restored by the reset mechanism, default f0
+                 reset_on_small_input=True,  # single loops: also reset if |dH| <= epsilon
+                 coupling_reset=True,  # MIMO: reset off-diagonals whose sign differs from f0
                  ):
         self._setup(ny=0, nu=nu)

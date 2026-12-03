@@ -8,9 +8,9 @@ from _common import tracking_error
 
 # upper bounds of the mean absolute tracking error of every output
 LIMITS = {
-    '4_1': 0.08, '4_2': 0.45, '4_3': 0.20, '4_4': 0.55, '4_5': 0.03, '4_6': 1.0,
-    '4_7': 0.09, '4_8': 0.20, '4_9': 0.09, '5_1': 0.09, '5_2': 0.02, '5_3': 0.06,
-    '5_4': 1.8, '5_5': 0.06, '5_6': 0.65,
+    '4_1': 0.09, '4_2': 0.55, '4_3': 0.15, '4_4': 0.45, '4_5': 0.04, '4_6': 0.45,
+    '4_7': 0.08, '4_8': 0.14, '4_9': 0.11, '5_1': 0.09, '5_2': 0.012, '5_3': 0.055,
+    '5_4': 8.0, '5_5': 0.06, '5_6': 0.5,
 }
 
 
@@ -25,26 +25,34 @@ def test_example_tracks(name):
         assert np.all(tracking_error(result) < LIMITS[name]), result.label
 
 
-def test_figure_5_1_levels():
-    """Steady inputs and final gains read from Figure 5.1."""
-    result = run('5_1')[0]
-    np.testing.assert_allclose(result.u[140], [-0.28, 1.51], atol=0.03)
-    np.testing.assert_allclose(result.u[240], [1.49, 0.80], atol=0.03)
-    np.testing.assert_allclose(result.f[-1, 0], [0.85, -0.34], atol=0.05)
+# samples read from the vector graphics of the figures: (example, run, step, input, value, tolerance)
+SAMPLES = [
+    ('5_1', 0, 140, 0, -0.28, 0.03),
+    ('5_1', 0, 140, 1, 1.51, 0.03),
+    ('5_1', 0, 240, 0, 1.49, 0.03),
+    ('4_4', 0, 270, 0, -53.5, 1.5),
+    ('4_4', 0, 355, 0, 53.5, 1.5),
+    ('4_5', 0, 120, 0, 0.45, 0.02),
+    ('4_5', 0, 170, 0, -0.40, 0.02),
+]
 
 
-def test_figure_4_4_input_range():
-    """Figure 4.4(b): the input settles near +-53 after the structure change."""
-    result = run('4_4')[0]
-    assert result.u[270, 0] == pytest.approx(-53.5, abs=1.5)
-    assert result.u[355, 0] == pytest.approx(53.5, abs=1.5)
+@pytest.mark.parametrize('name, index, step, channel, value, tolerance',
+                         SAMPLES)
+def test_figure_samples(name, index, step, channel, value, tolerance):
+    assert run(name)[index].u[step, channel] == pytest.approx(value, abs=tolerance)
 
 
-def test_figure_4_5_input_levels():
-    """Figure 4.5(b): the input alternates between about 0.45 and -0.40."""
-    result = run('4_5')[0]
-    assert result.u[120, 0] == pytest.approx(0.45, abs=0.02)
-    assert result.u[170, 0] == pytest.approx(-0.40, abs=0.02)
+def test_figure_4_3_stays_below_two():
+    """Figure 4.3(a): the output never exceeds 2 after the initial conditions."""
+    for result in run('4_3'):
+        assert result.y[3:].max() < 2
+
+
+def test_figure_5_2_estimates():
+    """Figure 5.2(d): final elements f12, f21 and f22."""
+    f = run('5_2')[0].f[-1]
+    np.testing.assert_allclose([f[0, 1], f[1, 0], f[1, 1]], [0.075, -0.074, 0.4], atol=0.008)
 
 
 def test_figure_4_7_pfdl_beats_cfdl():
