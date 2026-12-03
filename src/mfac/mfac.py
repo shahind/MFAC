@@ -2,6 +2,24 @@ from functools import wraps
 import inspect
 
 
+def _auto_assign(func):
+    """
+    Wrap an ``__init__`` so that all of its parameters (including defaults)
+    are assigned as attributes of the instance before the body runs.
+    """
+    signature = inspect.signature(func)
+
+    @wraps(func)
+    def wrapper(self, *args, **kwargs):
+        bound = signature.bind(self, *args, **kwargs)
+        bound.apply_defaults()
+        for name, value in list(bound.arguments.items())[1:]:
+            setattr(self, name, value)
+        func(self, *args, **kwargs)
+
+    return wrapper
+
+
 class MFACInterface:
     def __init__(self):
         pass
@@ -10,25 +28,11 @@ class MFACInterface:
         pass
 
     @classmethod
-    def initializer(self, func):
+    def initializer(cls, func):
         """
         Automatically assigns the parameters.
         """
-        names, varargs, keywords, defaults = inspect.getargspec(func)
-
-        @wraps(func)
-        def wrapper(self, *args, **kargs):
-            for name, arg in list(zip(names[1:], args)) + list(kargs.items()):
-                setattr(self, name, arg)
-
-            if defaults and names:
-                for name, default in zip(reversed(names), reversed(defaults)):
-                    if not hasattr(self, name):
-                        setattr(self, name, default)
-
-            func(self, *args, **kargs)
-
-        return wrapper
+        return _auto_assign(func)
 
 
 class PlantInterface:
@@ -51,22 +55,8 @@ class PlantInterface:
         pass
 
     @classmethod
-    def initializer(self, func):
+    def initializer(cls, func):
         """
         Automatically assigns the parameters.
         """
-        names, varargs, keywords, defaults = inspect.getargspec(func)
-
-        @wraps(func)
-        def wrapper(self, *args, **kargs):
-            for name, arg in list(zip(names[1:], args)) + list(kargs.items()):
-                setattr(self, name, arg)
-
-            if defaults and names:
-                for name, default in zip(reversed(names), reversed(defaults)):
-                    if not hasattr(self, name):
-                        setattr(self, name, default)
-
-            func(self, *args, **kargs)
-
-        return wrapper
+        return _auto_assign(func)

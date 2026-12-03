@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this library, please cite it as below."
+title: "MFAC: Model Free Adaptive Control Toolbox for Python"
+type: software
+authors:
+  - family-names: Darvishpoor
+    given-names: Shahin
+version: 0.2.0
+license: GPL-3.0
+repository-code: "https://github.com/shahind/MFAC"
+url: "https://pypi.org/project/MFAC/"
