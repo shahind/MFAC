@@ -11,9 +11,22 @@ Model Free Adaptive Control Toolbox for Python
 This project aims to provide a simple and fast python package for model-free adaptive control. The package includes compact form dynamic linearization (CFDL), partial form dynamic linearization (PFDL) and full form dynamic linearization (FFDL) model free adaptive control methods for SISO, MISO and MIMO systems.
 
 ## Installation
-You can easily install MFAC Toolbox from PyPI:
+MFAC needs Python 3.7 or newer. Install the current version from GitHub:
 ```
-pip install MFAC
+pip install git+https://github.com/shahind/MFAC.git@v1.0.1
+```
+The package on [PyPI](https://pypi.org/project/MFAC/) is still the older 0.1.17, which does not work on Python 3.11+ and does not include the plants, so use the command above for now.
+
+To add it to a project, put this line in `requirements.txt`:
+```
+mfac @ git+https://github.com/shahind/MFAC.git@v1.0.1
+```
+To work on the library itself or run its examples:
+```
+git clone https://github.com/shahind/MFAC.git
+cd MFAC
+pip install -e ".[test]"
+pytest tests
 ```
 
 ## Simple Example
@@ -322,6 +335,55 @@ y_2(k+1)&=\frac{5y_2(k)y_2(k-1)}{1+y_2^2(k)+y_2^2(k-1)+y_2^2(k-2)}+u_2(k)+1.1u_2
 ![Output of example 5.6](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_6.png)
 
 [Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_6.py)
+
+# Using MFAC with AI agents
+The repository contains a skill that teaches an AI agent to install this library, describe a plant, choose and tune a controller, and take precautions on real hardware:
+
+| Agent | Skill file | Project folder | Folder for all your projects |
+|---|---|---|---|
+| Claude (Claude Code) | [`skills/claude/mfac-control/SKILL.md`](https://github.com/shahind/MFAC/blob/main/skills/claude/mfac-control/SKILL.md) | `.claude/skills/` | `~/.claude/skills/` |
+| GPT (OpenAI Codex) | [`skills/gpt/mfac-control/SKILL.md`](https://github.com/shahind/MFAC/blob/main/skills/gpt/mfac-control/SKILL.md) | `.agents/skills/` | `~/.agents/skills/` |
+
+Run the following in the root folder of your project. It installs the library and copies the skill. For all your projects, replace the destination with the folder in the last column.
+
+**Claude, Windows PowerShell**
+```powershell
+pip install git+https://github.com/shahind/MFAC.git@v1.0.1
+git clone --depth 1 https://github.com/shahind/MFAC.git "$env:TEMP\mfac-src"
+New-Item -ItemType Directory -Force .claude\skills
+Copy-Item -Recurse -Force "$env:TEMP\mfac-src\skills\claude\mfac-control" .claude\skills\
+```
+**Claude, Linux or macOS**
+```bash
+pip install git+https://github.com/shahind/MFAC.git@v1.0.1
+git clone --depth 1 https://github.com/shahind/MFAC.git /tmp/mfac-src
+mkdir -p .claude/skills
+cp -r /tmp/mfac-src/skills/claude/mfac-control .claude/skills/
+```
+**GPT (Codex), Windows PowerShell**
+```powershell
+pip install git+https://github.com/shahind/MFAC.git@v1.0.1
+git clone --depth 1 https://github.com/shahind/MFAC.git "$env:TEMP\mfac-src"
+New-Item -ItemType Directory -Force .agents\skills
+Copy-Item -Recurse -Force "$env:TEMP\mfac-src\skills\gpt\mfac-control" .agents\skills\
+```
+**GPT (Codex), Linux or macOS**
+```bash
+pip install git+https://github.com/shahind/MFAC.git@v1.0.1
+git clone --depth 1 https://github.com/shahind/MFAC.git /tmp/mfac-src
+mkdir -p .agents/skills
+cp -r /tmp/mfac-src/skills/gpt/mfac-control .agents/skills/
+```
+
+If the temporary `mfac-src` folder already exists, delete it first. Restart the agent if the skill does not show up, then ask for what you need, for example: *"Use the mfac-control skill to control my tank model and tune it."* The skill is read automatically when a request matches it.
+
+**Other assistants** (for example ChatGPT without Codex): attach the GPT `SKILL.md` to the conversation or add its text to the project or custom GPT instructions.
+
+**An agent can also set itself up.** Give it this instruction:
+
+> Install the MFAC library with `pip install git+https://github.com/shahind/MFAC.git@v1.0.1`, then read https://raw.githubusercontent.com/shahind/MFAC/main/skills/claude/mfac-control/SKILL.md, save it in this project's skill folder and follow it.
+
+(GPT agents use `skills/gpt/` in that address.)
 
 # References
 The control schemes and the book examples follow:
