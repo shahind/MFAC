@@ -34,10 +34,11 @@ if __name__ == '__main__':
     for name in EXAMPLES:
         module = importlib.import_module('example_' + name)
         results = module.run()
+        title = module.TITLE.split(' (')[0]  # without the book figure number
         if name == '4_5':  # the book shows the two runs in separate figures
-            draw('Example 4.5, a(k) = 1 (book Figure 4.5)', results[:1], 'example_4_5.png')
-            draw('Example 4.5, varying a(k) (book Figure 4.6)', results[1:], 'example_4_5_varying.png')
+            draw('Example 4.5, a(k) = 1', results[:1], 'example_4_5.png')
+            draw('Example 4.5, varying a(k)', results[1:], 'example_4_5_varying.png')
         elif name == '5_4':  # the axes of the book; a start-up spike leaves them
-            draw(module.TITLE, results, 'example_5_4.png', limits=((-60, 60), (-80, 60)))
+            draw(title, results, 'example_5_4.png', limits=((-60, 60), (-80, 60)))
         else:
-            draw(module.TITLE, results, 'example_%s.png' % name)
+            draw(title, results, 'example_%s.png' % name)
