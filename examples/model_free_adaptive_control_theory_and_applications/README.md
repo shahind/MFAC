@@ -7,7 +7,8 @@ Install the library first (`pip install -e .` from the repository root), then:
 ```
 python example_4_1.py                      # show the figure
 python example_4_1.py --save figure.png    # save it
-python run_all.py --save figures           # all examples
+python run_all.py --save results           # all examples
+python make_readme_figures.py              # redraw the plots of the main README
 ```
 
 | Script | Scheme | Plant | Figure |

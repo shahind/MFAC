@@ -125,20 +125,196 @@ A controller has the following structure:
 - `mfac.plants.siso`: `Model1`, `Wingerden`, `MMC1DOF` (moving mass controlled bi-rotor, one axis), `Example41` - `Example49`
 - `mfac.plants.mimo`: `Model1`, `Example51` - `Example54`
 
-## Book examples
-The simulation examples of chapters 4 and 5 of the reference book are implemented in [`examples/model_free_adaptive_control_theory_and_applications`](examples/model_free_adaptive_control_theory_and_applications), which also lists where they differ from the printed text.
+# Examples
 
-# Upgrading from 0.1.x
-- Results differ from 0.1.x: the estimator now divides by `mu + ||du||^2` (not `||u||^2`), the reset mechanism of the book replaces the former `+0.5` correction, and the dynamics of `siso.Model1` (previous input) and `mimo.Model1` (simultaneous state update, period 1500) were corrected.
-- `FullFormDynamicLinearization` takes the same argument names as the other controllers.
-- `controller.U`, `dU` and `F` now hold one row per step.
+These are the simulation examples of Z. Hou and S. Jin, *Model Free Adaptive Control: Theory and Applications* (CRC Press, 2014), chapters 4 and 5, implemented with this library. In the plots, `y*` is the desired output.
 
-# Development
+Settings, usage and the places where the scripts differ from the printed text are described in the [examples README](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/README.md).
+
+### Example 4.1: CFDL, time-varying structure
+
+```math
+y(k+1)=\begin{cases}\dfrac{y(k)}{1+y^2(k)}+u^3(k), & k\le 500\\[2ex]
+\dfrac{y(k)y(k-1)y(k-2)u(k-1)\,(y(k-2)-1)+a(k)u(k)}{1+y^2(k-1)+y^2(k-2)}, & k>500\end{cases}
+\qquad a(k)=\mathrm{round}(k/500)
 ```
-pip install -e ".[test]"
-pytest tests
+
+![Output of example 4.1](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_1.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_1.py)
+
+### Example 4.2: CFDL, non-minimum-phase system
+
+```math
+y(k+1)=\begin{cases}\dfrac{5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)+y^2(k-2)}+u(k)+1.1u(k-1), & k\le 500\\[2ex]
+\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+1.2u(k)+1.4u(k-1)\\
+\quad+\,0.7\sin\big(0.5(y(k)+y(k-1))\big)\cos\big(0.5(y(k)+y(k-1))\big), & k>500\end{cases}
 ```
-Releases are automatic: raise `version` in `setup.cfg` and push to `main`. GitHub Actions runs the tests and uploads the new version to [PyPI](https://pypi.org/project/MFAC/). This needs either a `PYPI_TOKEN` repository secret or a [trusted publisher](https://docs.pypi.org/trusted-publishers/) for the workflow `python-publish.yml`.
+
+![Output of example 4.2](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_2.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_2.py)
+
+### Example 4.3: CFDL, time-varying delays
+
+```math
+y(k+1)=1.5y(k)-0.7y(k-1)+0.1\big(u(k-d)+b(k)\,u(k-d-1)\big)
+```
+
+The delay $d$ is 0, 2, 4, 6 and 8 in successive intervals of 200 steps, and $b(k)=0.1+0.1\,\mathrm{round}(k/100)$.
+
+![Output of example 4.3](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_3.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_3.py)
+
+### Example 4.4: PFDL, switching system
+
+```math
+y(k+1)=\begin{cases}\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+0.7\sin\big(0.5(y(k)+y(k-1))\big)+1.4u(k-1)+1.2u(k), & k\le 200\\[2ex]
+-0.1y(k)-0.2y(k-1)-0.3y(k-2)+0.1u(k)+0.02u(k-1)+0.03u(k-2), & k>200\end{cases}
+```
+
+![Output of example 4.4](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_4.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_4.py)
+
+### Example 4.5: PFDL, time-varying parameter
+
+```math
+y(k+1)=\frac{y(k)y(k-1)y(k-2)u(k-1)\,(y(k)-1)+(1+a(k))\,u(k)}{1+y^2(k)+y^2(k-1)+y^2(k-2)}
+```
+
+Either $a(k)=1$, or $a(k)=0,1,2,3$ changing after steps 100, 300 and 500.
+
+![Output of example 4.5](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_5.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_5.py)
+
+### Example 4.6: CFDL compared with PFDL
+
+```math
+y(k+1)=\begin{cases}\dfrac{2.5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)}+1.2u(k)+0.09u(k)u(k-1)+1.6u(k-2)\\
+\quad+\,0.7\sin\big(0.5(y(k)+y(k-1))\big)\cos\big(0.5(y(k)+y(k-1))\big), & k\le 400\\[2ex]
+\dfrac{5y(k)y(k-1)}{1+y^2(k)+y^2(k-1)+y^2(k-2)}+u(k)+1.1u(k-1), & k>400\end{cases}
+```
+
+![Output of example 4.6](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_6.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_6.py)
+
+### Example 4.7: FFDL, fast time-varying parameter
+
+```math
+y(k+1)=\frac{-0.9y(k)+(a(k)+1)\,u(k)}{1+y^2(k)},\qquad a(k)=4\,\mathrm{round}(k/100)+\sin(k/100)
+```
+
+![Output of example 4.7](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_7.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_7.py)
+
+### Example 4.8: FFDL, input dead zone
+
+```math
+y(k+1)=1.6y(k)-0.63y(k-1)+u'(k)-0.5u'(k-1),\qquad
+u'(k)=\begin{cases}0, & |u(k)|\le 0.2\\ u(k)-0.2\,\mathrm{sign}(u(k)), & |u(k)|>0.2\end{cases}
+```
+
+![Output of example 4.8](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_8.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_8.py)
+
+### Example 4.9: FFDL, open-loop unstable system
+
+```math
+y(k+1)=\begin{cases}0.55y(k)+0.46y(k-1)+0.07y(k-2)+0.1u(k)+0.02u(k-1)+0.03u(k-2), & k\le 400\\
+-0.1y(k)-0.2y(k-1)-0.3y(k-2)+0.1u(k)+0.02u(k-1)+0.03u(k-2), & k>400\end{cases}
+```
+
+![Output of example 4.9](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_4_9.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_4_9.py)
+
+### Example 5.1: CFDL, two inputs and one output
+
+```math
+y(k+1)=\frac{5y(k)+2u_1(k)-3u_2^2(k)+2u_1^2(k)}{5+u_1(k)+5u_2(k)}
+```
+
+![Output of example 5.1](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_1.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_1.py)
+
+### Example 5.2: CFDL, coupled MIMO system
+
+```math
+\begin{aligned}
+x_{11}(k+1)&=\frac{x_{11}^2(k)}{1+x_{11}^2(k)}+0.3x_{12}(k)\\
+x_{12}(k+1)&=\frac{x_{11}^2(k)}{1+x_{12}^2(k)+x_{21}^2(k)+x_{22}^2(k)}+a(k)u_1(k)\\
+x_{21}(k+1)&=\frac{x_{21}^2(k)}{1+x_{21}^2(k)}+0.2x_{22}(k)\\
+x_{22}(k+1)&=\frac{x_{21}^2(k)}{1+x_{11}^2(k)+x_{12}^2(k)+x_{22}^2(k)}+b(k)u_2(k)\\
+y_1(k)&=x_{11}(k),\qquad y_2(k)=x_{21}(k)
+\end{aligned}
+```
+
+$a(k)=1+0.1\sin(2\pi k/1500)$ and $b(k)=1+0.1\cos(2\pi k/1500)$.
+
+![Output of example 5.2](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_2.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_2.py)
+
+### Example 5.3: PFDL, two inputs and one output
+
+```math
+y(k+1)=y(k)u_1^2(k)+a(k)u_2(k)-b(k)u_1(k-1)y^2(k-1)+u_2^2(k-1)
+```
+
+$a(k)=\mathrm{round}(k/50)$ and $b(k)=\sin(k/100)$.
+
+![Output of example 5.3](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_3.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_3.py)
+
+### Example 5.4: CFDL compared with PFDL, coupled MIMO system
+
+```math
+\begin{aligned}
+y_1(k+1)&=\frac{2.5y_1(k)y_1(k-1)+0.09u_1(k)u_1(k-1)}{1+y_1^2(k)+y_1^2(k-1)}+1.2u_1(k)+1.6u_1(k-2)+0.09u_1(k)u_2(k-1)\\
+&\quad+0.5u_2(k)+0.7\sin\big(0.5(y_1(k)+y_1(k-1))\big)\cos\big(0.5(y_1(k)+y_1(k-1))\big)\\
+y_2(k+1)&=\frac{5y_2(k)y_2(k-1)}{1+y_2^2(k)+y_2^2(k-1)+y_2^2(k-2)}+u_2(k)+1.1u_2(k-1)+1.4u_2(k)+0.5u_1(k)
+\end{aligned}
+```
+
+The book prints $y_1$ in the denominator of $y_2$; see the examples README.
+
+![Output of example 5.4](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_4.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_4.py)
+
+### Example 5.5: FFDL, the plant of example 5.3
+
+```math
+y(k+1)=y(k)u_1^2(k)+a(k)u_2(k)-b(k)u_1(k-1)y^2(k-1)+u_2^2(k-1)
+```
+
+$a(k)=\mathrm{round}(k/50)$ and $b(k)=\sin(k/100)$.
+
+![Output of example 5.5](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_5.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_5.py)
+
+### Example 5.6: FFDL, the plant of example 5.4
+
+```math
+\begin{aligned}
+y_1(k+1)&=\frac{2.5y_1(k)y_1(k-1)+0.09u_1(k)u_1(k-1)}{1+y_1^2(k)+y_1^2(k-1)}+1.2u_1(k)+1.6u_1(k-2)+0.09u_1(k)u_2(k-1)\\
+&\quad+0.5u_2(k)+0.7\sin\big(0.5(y_1(k)+y_1(k-1))\big)\cos\big(0.5(y_1(k)+y_1(k-1))\big)\\
+y_2(k+1)&=\frac{5y_2(k)y_2(k-1)}{1+y_2^2(k)+y_2^2(k-1)+y_2^2(k-2)}+u_2(k)+1.1u_2(k-1)+1.4u_2(k)+0.5u_1(k)
+\end{aligned}
+```
+
+![Output of example 5.6](https://github.com/shahind/MFAC/raw/main/examples/model_free_adaptive_control_theory_and_applications/figures/example_5_6.png)
+
+[Source](https://github.com/shahind/MFAC/blob/main/examples/model_free_adaptive_control_theory_and_applications/example_5_6.py)
 
 # References
 The control schemes and the book examples follow:
@@ -180,7 +356,7 @@ If you use MFAC in your work, please cite it:
   author  = {Darvishpoor, Shahin},
   title   = {{MFAC}: Model Free Adaptive Control Toolbox for Python},
   year    = {2026},
-  version = {0.2.0},
+  version = {1.0.0},
   url     = {https://github.com/shahind/MFAC}
 }
 ```
