@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFAC: Model Free Adaptive Control Toolbox for Python</title>
+<meta name="description" content="This project aims to provide a simple and fast python package for model-free adaptive control. The package includes compact form dynamic linearization (CFDL), partial form dynamic linearization (PFDL) and full form dynamic linearization (FFDL) model free adaptive control methods for SISO, MISO and MIMO systems.">
+<link rel="canonical" href="https://shahind.github.io/MFAC/">
+
+<!-- citation metadata (Highwire Press tags, read by Google Scholar) -->
+<meta name="citation_title" content="MFAC: Model Free Adaptive Control Toolbox for Python">
+<meta name="citation_author" content="Darvishpoor, Shahin">
+<meta name="citation_publication_date" content="2023/01/01">
+<meta name="citation_online_date" content="2023/01/01">
+<meta name="citation_publisher" content="GitHub">
+<meta name="citation_type" content="SOFTWARE">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="model-free adaptive control; data-driven control; dynamic linearization; CFDL; PFDL; FFDL; Python">
+<meta name="citation_public_url" content="https://shahind.github.io/MFAC/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="MFAC: Model Free Adaptive Control Toolbox for Python">
+<meta property="og:description" content="This project aims to provide a simple and fast python package for model-free adaptive control. The package includes compact form dynamic linearization (CFDL), partial form dynamic linearization (PFDL) and full form dynamic linearization (FFDL) model free adaptive control methods for SISO, MISO and MIMO systems.">
+<meta property="og:url" content="https://shahind.github.io/MFAC/">
+<meta property="og:image" content="https://shahind.github.io/MFAC/logo.png">
+
+<style>
+  :root { --bg:#ffffff; --fg:#1d2430; --muted:#586174; --line:#e2e6ee; --soft:#f5f7fa; --accent:#1f5fbf; --on-accent:#ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#11151c; --fg:#e6e9ef; --muted:#a1abbd; --line:#2a313d; --soft:#1a2029; --accent:#7fb0ff; --on-accent:#0d1520; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 56px; }
+  header { text-align:center; }
+  header img { max-width:100%; height:auto; background:#fff; border-radius:12px; padding:8px; }
+  h1 { font-size:1.8rem; line-height:1.25; margin:20px 0 6px; }
+  .author { color:var(--muted); margin:0 0 20px; }
+  h2 { font-size:1.2rem; margin:40px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  a { color:var(--accent); }
+  .buttons { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:22px; }
+  .buttons a { text-decoration:none; border:1px solid var(--accent); border-radius:8px; padding:8px 18px; }
+  .buttons a.primary { background:var(--accent); color:var(--on-accent); }
+  pre { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow-x:auto; font-size:.88rem; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .note { color:var(--muted); font-size:.92rem; }
+  li { margin-bottom:4px; }
+  footer { margin-top:48px; color:var(--muted); font-size:.88rem; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.png" alt="MFAC logo">
+    <h1>MFAC: Model Free Adaptive Control Toolbox for Python</h1>
+    <p class="author">Shahin Darvishpoor</p>
+  </header>
+
+  <section>
+    <h2>Abstract</h2>
+    <p>This project aims to provide a simple and fast python package for model-free adaptive control. The package includes compact form dynamic linearization (CFDL), partial form dynamic linearization (PFDL) and full form dynamic linearization (FFDL) model free adaptive control methods for SISO, MISO and MIMO systems.</p>
+    <nav class="buttons" aria-label="Project links">
+      <a class="primary" href="https://github.com/shahind/MFAC">Source code</a>
+      <a href="https://github.com/shahind/MFAC#readme">Documentation</a>
+      <a href="https://github.com/shahind/MFAC/tree/main/examples/model_free_adaptive_control_theory_and_applications">Examples</a>
+      <a href="https://pypi.org/project/MFAC/">PyPI</a>
+    </nav>
+  </section>
+
+  <section>
+    <h2>Installation</h2>
+    <p>Install from PyPI:</p>
+    <pre><code>pip install MFAC</code></pre>
+    <p class="note">PyPI currently provides the older version 0.1.17, which does not work on Python 3.11 or newer. Until it is updated, install version 1.0.1 from GitHub:</p>
+    <pre><code>pip install git+https://github.com/shahind/MFAC.git@v1.0.1</code></pre>
+    <p>A first control loop:</p>
+    <pre><code>import numpy as np
+from mfac.plants.siso import Model1
+from mfac.controllers import CompactFormDynamicLinearization
+
+plant = Model1()
+reference = np.ones(501)
+CompactFormDynamicLinearization(model=plant, iteration_function=lambda c: None,
+                                reference_output=reference, max_steps=500,
+                                eta=1, mu=1, rho=0.45, labda=1).run()
+plant.render()</code></pre>
+  </section>
+
+  <section>
+    <h2>Features</h2>
+    <ul>
+      <li>CFDL, PFDL and FFDL model-free adaptive controllers with one common interface</li>
+      <li>Single-input single-output, multi-input single-output and multivariable systems</li>
+      <li>Fast simulation of single loops</li>
+      <li>Base classes for your own simulated plants or external processes</li>
+      <li>Sample plants, including the SISO, MISO and MIMO examples of chapters 4 and 5 of Hou and Jin's book</li>
+      <li>Agent skills for <a href="https://github.com/shahind/MFAC#using-mfac-with-ai-agents">Claude and GPT</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How to cite</h2>
+    <p>Shahin Darvishpoor, <em>MFAC: Model Free Adaptive Control Toolbox for Python</em>, GitHub, 2023. <a href="https://github.com/shahind/MFAC">https://github.com/shahind/MFAC</a></p>
+    <pre><code>@software{darvishpoor_mfac,
+  author    = {Darvishpoor, Shahin},
+  title     = {{MFAC}: Model Free Adaptive Control Toolbox for Python},
+  publisher = {GitHub},
+  year      = {2023},
+  url       = {https://github.com/shahind/MFAC}
+}</code></pre>
+  </section>
+
+  <section>
+    <h2>References</h2>
+    <ol>
+      <li>Z. Hou and S. Jin, <em>Model Free Adaptive Control: Theory and Applications</em>. CRC Press, 2014.</li>
+      <li>S. Darvishpoor, J. Roshanian and M. Tayefi, "A novel concept of VTOL bi-rotor UAV based on moving mass control", <em>Aerospace Science and Technology</em>, vol. 107, 106238, 2020. <a href="https://doi.org/10.1016/j.ast.2020.106238">doi:10.1016/j.ast.2020.106238</a></li>
+    </ol>
+  </section>
+
+  <footer>Released under the <a href="https://github.com/shahind/MFAC/blob/main/LICENSE">GNU General Public License v3</a>.</footer>
+</main>
+</body>
+</html>
