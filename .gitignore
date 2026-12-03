@@ -6,3 +6,9 @@ src/dist
 src/MFAC.egg-info
 src/release
 .idea
+/book/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+/build/
+/dist/

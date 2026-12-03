@@ -1,67 +1,27 @@
 from .. import MFACInterface
-import numpy as np
-from random import random
+from .base import DynamicLinearizationController
 
 
-class PartialFormDynamicLinearization(MFACInterface):
+class PartialFormDynamicLinearization(DynamicLinearizationController):
+    """PFDL-MFAC, eqs. (4.26)-(4.28) for SISO and (5.52)-(5.58) for MIMO plants."""
+
     @MFACInterface.initializer
     def __init__(self,
                  model,  # plant model
                  iteration_function,  # will be called in each iteration
-                 eta,                 # 0 <eta <=2   Weighting Factor
-                 mu,                  # 0 < mu      Weighting Factor
-                 rho,                 # 0 < rho <= 1 Step Factor
-                 labda,               # 0 < labda
-                 reference_output,
+                 eta,  # 0 <eta <=2   Weighting Factor
+                 mu,  # 0 < mu      Weighting Factor
+                 rho,  # 0 < rho <= 1 Step Factor, scalar or one per block (nu)
+                 labda,  # 0 < labda
+                 reference_output,  # at least max_steps + 1 samples
                  max_steps=1000,
-                 mimo=False,
-                 f0=None,
-                 nu=2,
+                 mimo=False,  # kept for compatibility, detected from the model
+                 f0=None,  # initial pseudo gradient / partitioned Jacobian
+                 nu=2,  # control input linearization length constant L
+                 epsilon=1e-5,  # reset threshold
+                 u0=None,  # inputs applied before control starts
+                 b1=None,  # MIMO reset bound of the off-diagonal elements
+                 b2=None,  # MIMO reset lower bound of the diagonal elements
+                 alpha=None,  # MIMO reset upper bound is alpha * b2
                  ):
-        self.max_iterations = int(max_steps)
-        self.eta = eta
-        self.mu = mu
-        self.rho = rho
-        self.labda = labda
-        self.nu = nu
-        self.Yd = reference_output
-        self.is_mimo = mimo
-        self.model = model
-        self.iteration_function = iteration_function
-        self.u = np.matrix(np.zeros([self.model.number_of_inputs, 1]))
-        if f0 is None:
-            self.f = np.matrix(np.zeros([self.model.number_of_outputs, self.model.number_of_inputs]))
-        else:
-            self.f = f0
-        self.du = self.u
-        self.U = np.array([self.u])
-        self.F = np.array([self.f])
-        self.dU = np.array([self.du])
-        self.iteration = 0
-
-    def run(self):
-        for self.iteration in range(self.max_iterations):
-            self.calculate_zero_control() if self.iteration < 2 + self.nu else self.calculate_control()
-            self.model.step(self.u)
-            self.iteration_function(self)
-        return self
-
-    def calculate_control(self):
-        y_pre, y = self.model.observe(2, full_state=False)
-        self.f = self.f + self.eta * (y - y_pre - self.f * self.du) * self.du.transpose() / (
-                    self.mu + np.power(np.linalg.norm(self.u), 2))
-        # limit f between bounds
-        self.f += 0.5 * (self.f < 1e-5)
-
-        u_pre = self.u
-        y_d = self.Yd[self.iteration + 1]
-        self.u = self.u + self.rho * self.f * (
-                (y_d - y) - self.f[1:self.nu - 1] * np.transpose(self.du[0: self.nu - 2])) / (
-                         self.labda + np.power(self.f[1], 2))
-        self.du = self.u - u_pre
-        self.F = np.append(self.F, self.f)
-        self.U = np.append(self.U, self.u)
-        self.dU = np.append(self.dU, self.du)
-
-    def calculate_zero_control(self):
-        self.u = np.matrix(np.zeros([self.model.number_of_inputs, 1]))
+        self._setup(ny=0, nu=nu)

@@ -1,9 +1,10 @@
 import numpy as np
-from mfac.plants.siso import Model1
+from mfac.plants.siso import MMC1DOF
 
-plant = Model1(initial_state=np.array([0]))
+plant = MMC1DOF(initial_state=np.matrix('0.0; 0.0'))
 
-for t in range(800):
-    plant.step(np.array([np.random.rand()]))
+for t in range(80):
+    plant.step(np.array([0.01]))
+
 plant.render()
-print(plant.predict(np.zeros([1, 10])))
+# print(plant.predict(np.zeros([1, 10])))
